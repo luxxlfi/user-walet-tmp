@@ -6,7 +6,7 @@ const accounts: Account[] = [
   {
     id: A,
     name: "Muhammad Faris Ahlul Firdaus",
-    email: "usera@tmp.test",
+    email: "user1@tmp.test",
     address: "tmp1qdemo7f3a9c2e5b8d1046aa01",
     balance: 12_500,
     points: 32_500,
@@ -14,8 +14,8 @@ const accounts: Account[] = [
   },
   {
     id: "TMP10002",
-    name: "Siti Rahmawati",
-    email: "userb@tmp.test",
+    name: "Abyan Luthfi",
+    email: "user2@tmp.test",
     address: "tmp1qdemo2b6d8e1f4a7c9350bb02",
     balance: 5_000,
     points: 4_200,
@@ -23,8 +23,8 @@ const accounts: Account[] = [
   },
   {
     id: "TMP10003",
-    name: "Budi Santoso",
-    email: "userc@tmp.test",
+    name: "Achmad",
+    email: "user3@tmp.test",
     address: "tmp1qdemo9e4c1a7b3f5d2681cc03",
     balance: 2_500,
     points: 1_150,

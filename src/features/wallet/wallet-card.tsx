@@ -2,11 +2,11 @@
 
 import { useLayoutEffect, useRef } from "react";
 import Link from "next/link";
-import gsap from "gsap";
 import { ArrowUp, CalendarDays, Coins, Eye, EyeOff, Link2, Wallet } from "lucide-react";
 import { TmpCoin } from "@/components/brand/logo";
 import { TMP_PRICE_CHANGE_24H, TMP_PRICE_IDR, WITHDRAWAL_DATE_LABEL } from "@/lib/constants";
 import { formatNumber, formatPercent, formatRupiah, tmpToRupiah } from "@/lib/format";
+import { EASE, gsap, useGsap } from "@/lib/motion";
 import { cn } from "@/lib/utils";
 import { useCurrentAccount } from "@/stores/session-store";
 import { useSettings } from "@/stores/settings-store";
@@ -31,8 +31,8 @@ export function CountUp({ value, format = formatNumber }: { value: number; forma
     el.textContent = format(from);
     const tween = gsap.to(counter, {
       n: value,
-      duration: 0.8,
-      ease: "power2.out",
+      duration: 1,
+      ease: EASE.out,
       onUpdate: () => {
         el.textContent = format(counter.n);
       },
@@ -64,8 +64,19 @@ export function WalletCard({ label = "Dompet TMP", className }: { label?: string
   const update = useSettings((s) => s.update);
   const rupiah = tmpToRupiah(account.balance);
 
+  // Kilau menyapu kartu saat tampil dan setiap saldo berubah; koin mengambang pelan.
+  const cardRef = useGsap<HTMLElement>((card) => {
+    gsap.fromTo(
+      "[data-sheen]",
+      { xPercent: -120, skewX: -18, opacity: 1 },
+      { xPercent: 520, duration: 1.4, delay: 0.45, ease: EASE.inOut, onComplete: () => gsap.set("[data-sheen]", { opacity: 0 }) },
+    );
+    gsap.to(card.querySelector("[data-coin]"), { y: -4, duration: 2.2, ease: "sine.inOut", yoyo: true, repeat: -1 });
+  }, account.balance);
+
   return (
     <section
+      ref={cardRef}
       aria-label={label}
       className={cn(
         "relative overflow-hidden rounded-[1.75rem] bg-brand-gradient p-5 text-white shadow-[0_18px_34px_-16px_rgb(127_0_16/0.8)] ring-4 ring-white/70",
@@ -74,6 +85,11 @@ export function WalletCard({ label = "Dompet TMP", className }: { label?: string
     >
       <div aria-hidden className="absolute -top-16 -left-10 size-56 rounded-full bg-white/15 blur-2xl" />
       <div aria-hidden className="absolute -right-12 -bottom-16 h-36 w-72 rotate-[-8deg] rounded-[50%] bg-white/20 blur-xl" />
+      <div
+        aria-hidden
+        data-sheen
+        className="pointer-events-none absolute inset-y-0 left-0 w-1/4 bg-linear-to-r from-transparent via-white/25 to-transparent opacity-0"
+      />
 
       <div className="relative flex items-center justify-between gap-2">
         <p className="flex items-center gap-2 text-base font-bold whitespace-nowrap">
@@ -91,7 +107,9 @@ export function WalletCard({ label = "Dompet TMP", className }: { label?: string
       </div>
 
       <div className="relative mt-4 flex items-center gap-4">
-        <TmpCoin className="size-[4.5rem] shadow-lg ring-[3px] ring-white/90" />
+        <span data-coin className="inline-flex shrink-0 rounded-full">
+          <TmpCoin className="size-[4.5rem] shadow-lg ring-[3px] ring-white/90" />
+        </span>
         <div className="min-w-0 flex-1">
           <p className="text-[2rem] leading-none font-extrabold tracking-tight whitespace-nowrap">
             {hide ? HIDDEN : <CountUp value={account.balance} />} <span className="text-[1.6rem]">TMP</span>

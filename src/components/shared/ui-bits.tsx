@@ -1,9 +1,12 @@
 "use client";
 
+import { useLayoutEffect, useRef } from "react";
 import Link from "next/link";
 import { ChevronRight, FlaskConical, Info, type LucideIcon } from "lucide-react";
 import { DISCLOSURE } from "@/lib/constants";
+import { EASE, gsap, prefersReducedMotion } from "@/lib/motion";
 import { cn } from "@/lib/utils";
+import { useSettings } from "@/stores/settings-store";
 
 /** Kartu putih dengan bayangan lembut kemerahan, dipakai hampir di semua layar. */
 export function Card({ className, ...props }: React.ComponentProps<"div">) {
@@ -131,7 +134,7 @@ export function InfoRow({
   );
 }
 
-/** Baris tab berbentuk pil. Dipakai untuk filter dan kategori. */
+/** Baris tab berbentuk pil. Dipakai untuk filter dan kategori. Pil merahnya bergeser ke tab yang dipilih. */
 export function PillTabs<T extends string>({
   tabs,
   value,
@@ -145,8 +148,38 @@ export function PillTabs<T extends string>({
   label: string;
   className?: string;
 }) {
+  const listRef = useRef<HTMLDivElement>(null);
+  const thumbRef = useRef<HTMLSpanElement>(null);
+  const placed = useRef(false);
+  const animations = useSettings((s) => s.animations);
+
+  useLayoutEffect(() => {
+    const list = listRef.current;
+    const thumb = thumbRef.current;
+    if (!list || !thumb) return;
+
+    const place = (animate: boolean) => {
+      const active = list.querySelector<HTMLElement>("[aria-selected=true]");
+      if (!active) return;
+      const to = { x: active.offsetLeft, width: active.offsetWidth, opacity: 1 };
+      if (animate) gsap.to(thumb, { ...to, duration: 0.45, ease: EASE.out, overwrite: true });
+      else gsap.set(thumb, to);
+    };
+
+    place(placed.current && animations && !prefersReducedMotion());
+    placed.current = true;
+
+    // Lebar tab berubah saat layar diputar atau jendela diubah ukurannya.
+    const observer = new ResizeObserver(() => {
+      gsap.killTweensOf(thumb);
+      place(false);
+    });
+    observer.observe(list);
+    return () => observer.disconnect();
+  }, [value, animations]);
+
   return (
-    <div role="tablist" aria-label={label} className={cn("no-scrollbar flex gap-2 overflow-x-auto", className)}>
+    <div ref={listRef} role="tablist" aria-label={label} className={cn("no-scrollbar relative flex gap-2 overflow-x-auto", className)}>
       {tabs.map((tab) => {
         const active = tab.value === value;
         return (
@@ -157,14 +190,20 @@ export function PillTabs<T extends string>({
             aria-selected={active}
             onClick={() => onChange(tab.value)}
             className={cn(
-              "h-10 flex-1 shrink-0 rounded-full px-3 text-sm font-bold whitespace-nowrap transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-2",
-              active ? "bg-brand-gradient text-white shadow-soft" : "bg-neutral-100 text-ink",
+              "relative h-10 flex-1 shrink-0 rounded-full bg-neutral-100 px-3 text-sm font-bold whitespace-nowrap transition-colors duration-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-2",
+              active ? "text-white" : "text-ink",
             )}
           >
-            {tab.label}
+            {/* Teks di atas pil merah, pil merah di atas latar abu-abu tombol. */}
+            <span className="relative z-20">{tab.label}</span>
           </button>
         );
       })}
+      <span
+        ref={thumbRef}
+        aria-hidden
+        className="pointer-events-none absolute top-0 left-0 z-10 h-10 rounded-full bg-brand-gradient opacity-0 shadow-soft"
+      />
     </div>
   );
 }

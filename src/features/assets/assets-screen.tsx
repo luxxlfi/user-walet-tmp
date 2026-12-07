@@ -6,6 +6,7 @@ import { Area, AreaChart, Cell, Pie, PieChart, ResponsiveContainer, Tooltip, XAx
 import { CalendarDays, ChevronRight, Coins, Info, Layers, Star, Ticket, TrendingUp, type LucideIcon } from "lucide-react";
 import { TmpCoin } from "@/components/brand/logo";
 import { HomeHeader } from "@/components/layout/headers";
+import { Wipe } from "@/components/shared/motion";
 import { Card, DemoNotice, PillTabs, SectionTitle } from "@/components/shared/ui-bits";
 import { CountUp, WithdrawalCard } from "@/features/wallet/wallet-card";
 import { priceSeries, type Period } from "@/data/price-history";
@@ -25,7 +26,8 @@ function PriceChart({ period }: { period: Period }) {
 
   return (
     <>
-      <div
+      <Wipe
+        watch={period}
         className="h-44 lg:h-72"
         role="img"
         aria-label={`Grafik harga TMP ${series.label}, dari ${formatRupiah(low)} sampai ${formatRupiah(high)}. Data simulasi.`}
@@ -57,7 +59,7 @@ function PriceChart({ period }: { period: Period }) {
             />
           </AreaChart>
         </ResponsiveContainer>
-      </div>
+      </Wipe>
       <dl className="grid grid-cols-3 gap-2 text-sm">
         {[
           ["Tertinggi", formatRupiah(high)],

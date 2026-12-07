@@ -18,6 +18,7 @@ import {
 import { Art } from "@/components/brand/art";
 import { PageHeader } from "@/components/layout/headers";
 import { ConfirmDialog } from "@/components/shared/confirm-dialog";
+import { ProgressFill } from "@/components/shared/motion";
 import { Card, DemoNotice, InfoRow, SectionTitle } from "@/components/shared/ui-bits";
 import { achievements, pointsCatalog, rewardPrograms, type PointsItem } from "@/data/catalog";
 import { usePay } from "@/hooks/use-pay";
@@ -205,10 +206,7 @@ export function RewardsScreen() {
                         aria-valuenow={progress}
                         className="mt-2 h-2 overflow-hidden rounded-full bg-neutral-100"
                       >
-                        <div
-                          className="h-full rounded-full bg-brand-gradient transition-all"
-                          style={{ width: `${(progress / a.target) * 100}%` }}
-                        />
+                        <ProgressFill value={progress / a.target} className="h-full rounded-full bg-brand-gradient" />
                       </div>
                     </Card>
                   </li>

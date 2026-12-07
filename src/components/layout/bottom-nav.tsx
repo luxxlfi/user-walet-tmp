@@ -1,10 +1,13 @@
 "use client";
 
+import { useLayoutEffect, useRef } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { BarChart3, Home, ScrollText, UserRound, type LucideIcon } from "lucide-react";
 import { TmpCoin } from "@/components/brand/logo";
+import { EASE, gsap, prefersReducedMotion } from "@/lib/motion";
 import { cn } from "@/lib/utils";
+import { useSettings } from "@/stores/settings-store";
 
 const items: { href: string; label: string; Icon: LucideIcon; match: (p: string) => boolean }[] = [
   { href: "/", label: "Beranda", Icon: Home, match: (p) => p === "/" },
@@ -19,6 +22,23 @@ const HIDDEN_ON = ["/wallet/send", "/wallet/confirm", "/wallet/receive", "/servi
 export const hasBottomNav = (pathname: string) => !HIDDEN_ON.some((p) => pathname.startsWith(p));
 
 function NavLink({ item, active }: { item: (typeof items)[number]; active: boolean }) {
+  const iconRef = useRef<HTMLSpanElement>(null);
+  const wasActive = useRef(active);
+  const animations = useSettings((s) => s.animations);
+
+  // Ikon memantul sekali saat tab ini baru saja jadi aktif.
+  useLayoutEffect(() => {
+    const becameActive = active && !wasActive.current;
+    wasActive.current = active;
+    const icon = iconRef.current;
+    if (!becameActive || !icon || !animations || prefersReducedMotion()) return;
+    const tween = gsap.fromTo(icon, { scale: 0.6, y: 5 }, { scale: 1, y: 0, duration: 0.55, ease: EASE.pop, clearProps: "transform" });
+    return () => {
+      tween.kill();
+      gsap.set(icon, { clearProps: "transform" });
+    };
+  }, [active, animations]);
+
   return (
     <Link
       href={item.href}
@@ -28,7 +48,9 @@ function NavLink({ item, active }: { item: (typeof items)[number]; active: boole
         active ? "text-brand-2" : "text-ink",
       )}
     >
-      <item.Icon className="size-6" strokeWidth={active ? 2.6 : 2} fill={active && item.href === "/" ? "currentColor" : "none"} />
+      <span ref={iconRef} className="inline-flex">
+        <item.Icon className="size-6" strokeWidth={active ? 2.6 : 2} fill={active && item.href === "/" ? "currentColor" : "none"} />
+      </span>
       {item.label}
     </Link>
   );

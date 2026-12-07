@@ -48,7 +48,7 @@ export function HomeHeader({
 }) {
   return (
     <header className={cn("relative bg-brand-gradient px-5 pt-4 lg:px-8 lg:pt-6", tall ? "pb-24" : "pb-16")}>
-      <div className="relative z-10 flex items-center justify-between lg:mx-auto lg:max-w-6xl">
+      <div data-animate="down" className="relative z-10 flex items-center justify-between lg:mx-auto lg:max-w-6xl">
         <div className="flex items-center gap-3">
           {/* Di desktop logo sudah ada di sidebar, jadi di sini cukup judul halaman. */}
           <BrandLogo className="lg:hidden" />
@@ -69,7 +69,7 @@ export function HomeHeader({
         <HeaderActions />
       </div>
       {title && subtitle && (
-        <div className="relative z-10 mt-3 text-white lg:hidden">
+        <div data-animate="down" className="relative z-10 mt-3 text-white lg:hidden">
           <h1 className="text-2xl font-extrabold">{title}</h1>
           <p className="text-sm text-white/85">{subtitle}</p>
         </div>
@@ -105,7 +105,7 @@ export function PageHeader({
 
   return (
     <header className={cn("relative bg-brand-gradient px-3 pt-3", sheet ? "pb-9" : "pb-4")}>
-      <div className="relative z-10 grid grid-cols-[2.5rem_1fr_2.5rem] items-center">
+      <div data-animate="down" className="relative z-10 grid grid-cols-[2.5rem_1fr_2.5rem] items-center">
         <button type="button" onClick={goBack} className={iconButton} aria-label="Kembali">
           <ArrowLeft className="size-6" />
         </button>

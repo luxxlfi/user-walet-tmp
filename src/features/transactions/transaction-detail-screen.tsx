@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useParams } from "next/navigation";
 import { CircleCheck, CircleX, Clock, SearchX, Users } from "lucide-react";
 import { PageHeader } from "@/components/layout/headers";
+import { Pop } from "@/components/shared/motion";
 import { Card, DemoBadge, DemoNotice, EmptyState, InfoRow, SoftButton } from "@/components/shared/ui-bits";
 import { AccountSwitcher } from "@/features/wallet/account-switcher";
 import { CopyButton } from "@/features/wallet/wallet-screen";
@@ -61,7 +62,9 @@ export function TransactionDetailScreen() {
       <PageHeader title="Detail Transaksi" backHref="/activities" />
       <div className="space-y-5 px-4 lg:mx-auto lg:max-w-xl">
         <Card data-animate className="flex flex-col items-center gap-2 p-6 text-center">
-          <Icon className={cn("size-14", STATUS_TONE[tx.status])} strokeWidth={1.8} />
+          <Pop className="inline-flex">
+            <Icon className={cn("size-14", STATUS_TONE[tx.status])} strokeWidth={1.8} />
+          </Pop>
           <StatusBadge status={tx.status} />
           <p className={cn("text-3xl font-extrabold", view.positive ? "text-success" : "text-brand-2")}>{view.amountLabel}</p>
           {tx.amount > 0 && <p className="text-ink-2">≈ {formatRupiah(tmpToRupiah(tx.amount))}</p>}

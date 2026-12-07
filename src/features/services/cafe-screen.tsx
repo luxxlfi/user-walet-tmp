@@ -6,6 +6,7 @@ import { Clock, Coffee, Heart, MapPin, Tag } from "lucide-react";
 import { Art } from "@/components/brand/art";
 import { PageHeader, headerIconButton } from "@/components/layout/headers";
 import { ConfirmDialog } from "@/components/shared/confirm-dialog";
+import { Reveal } from "@/components/shared/motion";
 import { Card, InfoRow, PillTabs, PrimaryButton, StickyBar } from "@/components/shared/ui-bits";
 import { cafe } from "@/data/catalog";
 import { usePay } from "@/hooks/use-pay";
@@ -75,50 +76,52 @@ export function CafeScreen() {
         <div className="space-y-5">
           <PillTabs tabs={tabs} value={tab} onChange={setTab} label="Bagian Kafe Rakyat" />
 
-          {tab === "menu" && (
-            <>
-              <div className="grid grid-cols-4 gap-2">
-                {cafe.products.map((p) => (
-                  <ProductCard key={p.id} product={p} qty={cart.quantities[p.id] ?? 0} onAdd={() => cart.change(p.id, 1)} />
+          <Reveal watch={tab} role="tabpanel">
+            {tab === "menu" && (
+              <>
+                <div className="grid grid-cols-4 gap-2">
+                  {cafe.products.map((p) => (
+                    <ProductCard key={p.id} product={p} qty={cart.quantities[p.id] ?? 0} onAdd={() => cart.change(p.id, 1)} />
+                  ))}
+                </div>
+              </>
+            )}
+
+            {tab === "promo" && (
+              <ul className="space-y-3">
+                {cafe.promos.map((promo) => (
+                  <li key={promo.title}>
+                    <Card className="flex items-start gap-3 p-4">
+                      <Tag className="mt-0.5 size-6 shrink-0 text-brand-2" />
+                      <div>
+                        <p className="font-bold text-ink">{promo.title}</p>
+                        <p className="text-sm text-ink-2">{promo.body}</p>
+                      </div>
+                    </Card>
+                  </li>
                 ))}
-              </div>
-            </>
-          )}
+              </ul>
+            )}
 
-          {tab === "promo" && (
-            <ul className="space-y-3">
-              {cafe.promos.map((promo) => (
-                <li key={promo.title}>
-                  <Card className="flex items-start gap-3 p-4">
-                    <Tag className="mt-0.5 size-6 shrink-0 text-brand-2" />
-                    <div>
-                      <p className="font-bold text-ink">{promo.title}</p>
-                      <p className="text-sm text-ink-2">{promo.body}</p>
-                    </div>
-                  </Card>
-                </li>
-              ))}
-            </ul>
-          )}
+            {tab === "lokasi" && (
+              <Card className="space-y-3 p-4">
+                <p className="flex items-start gap-3 text-ink">
+                  <MapPin className="mt-0.5 size-5 shrink-0 text-brand-2" />
+                  {cafe.address}
+                </p>
+                <p className="flex items-start gap-3 text-ink">
+                  <Clock className="mt-0.5 size-5 shrink-0 text-brand-2" />
+                  {cafe.hours}
+                </p>
+              </Card>
+            )}
 
-          {tab === "lokasi" && (
-            <Card className="space-y-3 p-4">
-              <p className="flex items-start gap-3 text-ink">
-                <MapPin className="mt-0.5 size-5 shrink-0 text-brand-2" />
-                {cafe.address}
-              </p>
-              <p className="flex items-start gap-3 text-ink">
-                <Clock className="mt-0.5 size-5 shrink-0 text-brand-2" />
-                {cafe.hours}
-              </p>
-            </Card>
-          )}
-
-          {tab === "tentang" && (
-            <Card className="p-4">
-              <p className="leading-relaxed text-ink">{cafe.about}</p>
-            </Card>
-          )}
+            {tab === "tentang" && (
+              <Card className="p-4">
+                <p className="leading-relaxed text-ink">{cafe.about}</p>
+              </Card>
+            )}
+          </Reveal>
         </div>
         {/* Keranjang selalu terlihat, apa pun tab yang sedang dibuka. */}
         <div className="space-y-5 lg:sticky lg:top-6">

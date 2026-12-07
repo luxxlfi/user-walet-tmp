@@ -128,7 +128,7 @@ Daftar lengkapnya ada di [src/components/brand/art.tsx](src/components/brand/art
 | Zustand + persist | State dan penyimpanan ke LocalStorage |
 | React Hook Form + Zod | Form kirim TMP dan validasinya |
 | Recharts | Grafik harga dan donat komposisi aset |
-| GSAP | Transisi halaman dan angka saldo yang berhitung |
+| GSAP + ScrollTrigger | Semua animasi gerak (lihat [Animasi](#animasi)) |
 | Lucide React | Ikon |
 | qrcode.react | QR di halaman terima |
 
@@ -151,6 +151,7 @@ src/
     engine.ts          transaction engine (semua aturan saldo, tanpa UI)
     seed.ts            data awal demo
     format.ts          format TMP, Rupiah, tanggal
+    motion.ts          setelan GSAP bersama (kurva gerak, hook useGsap)
     constants.ts       harga simulasi, tanggal pencairan, teks disclosure
   data/                katalog produk, tiket, voucher, program TV, harga historis
   hooks/use-pay.ts     menjalankan transaksi dari UI (anti klik ganda, toast)
@@ -173,6 +174,25 @@ Aturan yang dijaga engine:
 **Penyimpanan.** Tiga store disimpan ke LocalStorage dengan kunci `tmp-wallet:ledger`, `tmp-wallet:session`, dan `tmp-wallet:settings`. Masing-masing bernomor versi ([STORAGE_VERSION](src/lib/constants.ts)); kalau bentuk data berubah, naikkan angkanya dan data lama di browser otomatis diganti data awal. LocalStorage baru dibaca setelah halaman terpasang di browser, dan selama itu tampil skeleton.
 
 **Angka simulasi** (harga Rp150.000 per TMP, kenaikan 2,34%, tanggal pencairan) ada di [src/lib/constants.ts](src/lib/constants.ts).
+
+## Animasi
+
+Semua gerak memakai GSAP, dengan kurva dan durasi yang sama di seluruh aplikasi ([src/lib/motion.ts](src/lib/motion.ts)).
+
+| Animasi | Di mana |
+|---|---|
+| Halaman memudar masuk, isinya naik bergantian | Semua halaman ([template.tsx](src/app/(main)/template.tsx)) |
+| Isi di bawah layar baru masuk saat digulir sampai ke sana | Semua halaman (ScrollTrigger) |
+| Pil merah bergeser ke tab yang dipilih, isi tab masuk bergantian | Aktivitas, Voucher, Kafe, periode grafik |
+| Grafik tersingkap dari kiri | Aset, setiap ganti periode |
+| Angka berhitung, kilau menyapu kartu, koin mengambang | Kartu dompet |
+| Kain merah putih bergeser pelan | Header |
+| Ikon memantul | Navigasi bawah saat pindah tab, ikon status di detail transaksi |
+| Batang terisi dari kiri | Pencapaian di Reward |
+
+Untuk menganimasikan elemen baru saat halaman dibuka, cukup beri atribut `data-animate` (atau `data-animate="down"`, `"left"`, `"right"`, `"scale"`). Komponen siap pakai lainnya ada di [src/components/shared/motion.tsx](src/components/shared/motion.tsx).
+
+Animasi mati otomatis kalau dimatikan di Pengaturan atau kalau perangkat meminta gerak dikurangi. Dialog dan toast masih memakai animasi bawaan komponennya.
 
 ## Yang beda dari PRD
 

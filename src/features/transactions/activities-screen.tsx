@@ -4,6 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { SlidersHorizontal } from "lucide-react";
 import { PageHeader, headerIconButton } from "@/components/layout/headers";
+import { Reveal } from "@/components/shared/motion";
 import { PillTabs } from "@/components/shared/ui-bits";
 import type { TxCategory } from "@/types";
 import { TransactionList } from "./transaction-card";
@@ -44,10 +45,9 @@ export function ActivitiesScreen() {
         <p className="text-sm text-ink-2" aria-live="polite">
           {transactions.length} aktivitas
         </p>
-        {/* key: daftar dibuat ulang saat filter berganti, supaya tidak ada sisa animasi */}
-        <div key={filter} role="tabpanel">
+        <Reveal watch={filter} selector="li" role="tabpanel">
           <TransactionList transactions={transactions} userId={userId} large columns emptyBody={emptyBody[filter]} />
-        </div>
+        </Reveal>
       </div>
     </>
   );

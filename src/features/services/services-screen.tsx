@@ -53,7 +53,7 @@ export function ServicesScreen() {
   return (
     <>
       <header className="relative bg-brand-gradient px-5 pt-5 pb-20 lg:px-8">
-        <div className="relative z-10 flex items-center gap-3 text-white lg:mx-auto lg:max-w-6xl">
+        <div data-animate="down" className="relative z-10 flex items-center gap-3 text-white lg:mx-auto lg:max-w-6xl">
           <SuperAppMark className="size-14" />
           <div>
             <h1 className="text-2xl font-extrabold">SuperApp</h1>
